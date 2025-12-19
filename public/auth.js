@@ -17,11 +17,25 @@ if (registerForm) {
     });
 
     const data = await res.json();
-    alert(data.message);
 
-    if (res.ok) {
-      window.location.href = "/login.html";
+    if (!res.ok) {
+      Swal.fire({
+        icon: "error",
+        title: "Registrasi gagal",
+        text: data.message || "Terjadi kesalahan",
+        confirmButtonColor: "#3a3226",
+      });
+      return;
     }
+
+    Swal.fire({
+      icon: "success",
+      title: "Registrasi berhasil 🎉",
+      text: "Silakan login dengan akun kamu",
+      confirmButtonColor: "#3a3226",
+    }).then(() => {
+      window.location.href = "/login.html";
+    });
   });
 }
 
@@ -45,12 +59,26 @@ if (loginForm) {
     const data = await res.json();
 
     if (!res.ok) {
-      alert(data.message);
+      Swal.fire({
+        icon: "error",
+        title: "Login gagal",
+        text: data.message || "Email atau password salah",
+        confirmButtonColor: "#3a3226",
+      });
       return;
     }
 
     localStorage.setItem("token", data.token);
-    window.location.href = "/index.html";
+
+    Swal.fire({
+      icon: "success",
+      title: "Login berhasil 👋",
+      text: "Selamat datang di Kaiwa Easy",
+      timer: 1500,
+      showConfirmButton: false,
+    }).then(() => {
+      window.location.href = "/index.html";
+    });
   });
 }
 
@@ -60,6 +88,13 @@ if (loginForm) {
 if (window.location.pathname === "/index.html") {
   const token = localStorage.getItem("token");
   if (!token) {
-    window.location.href = "/login.html";
+    Swal.fire({
+      icon: "warning",
+      title: "Akses dibatasi",
+      text: "Silakan login terlebih dahulu",
+      confirmButtonColor: "#3a3226",
+    }).then(() => {
+      window.location.href = "/login.html";
+    });
   }
 }

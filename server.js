@@ -38,6 +38,26 @@ app.use(
   })
 );
 
+// verifikasi token untuk premium
+function verifyToken(req, res, next) {
+  const authHeader = req.headers.authorization;
+
+  if (!authHeader) {
+    return res.status(401).json({ message: "Token tidak ditemukan" });
+  }
+
+  const token = authHeader.split(" ")[1];
+
+  jwt.verify(token, process.env.JWT_SECRET, (err, decoded) => {
+    if (err) {
+      return res.status(403).json({ message: "Token tidak valid" });
+    }
+
+    req.user = decoded; // { id, role }
+    next();
+  });
+}
+
 // Routes
 app.get("/", (req, res) => {
   res.json({
@@ -100,42 +120,32 @@ app.post("/api/login", (req, res) => {
   });
 });
 
-app.get("/tts", async (req, res) => {
+app.get("/tts", verifyToken, async (req, res) => {
+  if (req.user.role !== "premium") {
+    return res.status(403).json({
+      message: "Fitur ini hanya untuk user Premium",
+    });
+  }
+
   try {
     const targetUrl = req.query.url;
-
     if (!targetUrl) {
       return res.status(400).json({ error: "url not found" });
     }
 
-    console.log("Proxying:", decodeURIComponent(targetUrl));
-
     const response = await fetch(decodeURIComponent(targetUrl), {
       headers: {
-        "User-Agent":
-          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
       },
     });
 
-    if (!response.ok) {
-      throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-    }
-
     res.set({
       "Content-Type": response.headers.get("content-type") || "audio/mpeg",
-      "Access-Control-Allow-Origin": "*",
-      "Access-Control-Allow-Methods": "GET",
-      "Cache-Control": "public, max-age=3600",
     });
 
-    // Stream audio ke client
     response.body.pipe(res);
   } catch (error) {
-    console.error("Proxy error:", error.message);
-    res.status(500).json({
-      error: "Gagal mengambil audio",
-      details: error.message,
-    });
+    res.status(500).json({ error: "Gagal mengambil audio" });
   }
 });
 
@@ -146,7 +156,7 @@ app.get("/guide/:category", (req, res) => {
 app.post("/api/dialog", async (req, res) => {
   try {
     const { category } = req.body;
-    const model = genAI.getGenerativeModel({ model: "gemini-2.0-flash" });
+    const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
 
     let specificInstructions = "";
 
