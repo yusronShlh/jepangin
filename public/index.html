@@ -550,11 +550,31 @@
         const payload = JSON.parse(atob(token.split(".")[1]));
         const badge = document.getElementById("role-badge");
 
+        if (!badge) return;
+
         if (payload.role === "premium") {
           badge.textContent = "PRO";
-          badge.classList.add("bg-yellow-600");
+          badge.removeAttribute("href"); // ⬅️ PENTING
+          badge.classList.remove(
+            "hover:bg-[#3a3226]",
+            "hover:text-[#f9d5ac]",
+            "border-[#3a3226]"
+          );
+          badge.classList.add(
+            "bg-indigo-600",
+            "text-white",
+            "cursor-default",
+            "pointer-events-none"
+          );
         } else {
-          badge.textContent = "up to pro";
+          badge.textContent = "UP TO PRO";
+          badge.setAttribute("href", "/upgrade.html");
+          badge.classList.remove(
+            "bg-indigo-600",
+            "text-white",
+            "cursor-default",
+            "pointer-events-none"
+          );
         }
       }
 
