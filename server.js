@@ -131,7 +131,7 @@ app.get("/tts", verifyToken, async (req, res) => {
     const targetUrl = req.query.url;
     if (!targetUrl) {
       return res.status(400).json({ error: "url not found" });
-    }
+    } 
 
     const response = await fetch(decodeURIComponent(targetUrl), {
       headers: {
