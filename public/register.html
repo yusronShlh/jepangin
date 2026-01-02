@@ -15,9 +15,7 @@
   <body
     class="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#fef7e8] to-[#f9d5ac] px-4"
   >
-    <!-- Card -->
     <div class="w-full max-w-md bg-white rounded-2xl shadow-xl p-6 sm:p-8">
-      <!-- Header -->
       <div class="text-center mb-8">
         <h1 class="text-2xl sm:text-3xl font-extrabold text-[#3a3226] mb-2">
           Buat Akun Baru ✨
@@ -27,7 +25,6 @@
         </p>
       </div>
 
-      <!-- Form -->
       <form id="register-form" class="space-y-5">
         <!-- Nama -->
         <div>
@@ -35,9 +32,11 @@
             Nama
           </label>
           <input
+            id="name"
             type="text"
             placeholder="Nama lengkap"
             class="w-full h-12 px-4 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-indigo-600"
+            required
           />
         </div>
 
@@ -47,6 +46,7 @@
             Email
           </label>
           <input
+            id="email"
             type="email"
             placeholder="contoh@email.com"
             class="w-full h-12 px-4 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-indigo-600"
@@ -62,21 +62,18 @@
 
           <div class="relative">
             <input
-              id="password-input"
+              id="password"
               type="password"
               placeholder="••••••••"
               class="w-full h-12 px-4 pr-12 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-indigo-600"
               required
             />
 
-            <!-- Eye Button -->
             <button
               type="button"
               id="toggle-password"
               class="absolute inset-y-0 right-3 flex items-center text-gray-500 hover:text-indigo-600"
-              aria-label="Toggle password visibility"
             >
-              <!-- Eye open -->
               <svg
                 id="eye-open"
                 xmlns="http://www.w3.org/2000/svg"
@@ -99,7 +96,6 @@
                 />
               </svg>
 
-              <!-- Eye closed -->
               <svg
                 id="eye-closed"
                 xmlns="http://www.w3.org/2000/svg"
@@ -112,14 +108,13 @@
                   stroke-linecap="round"
                   stroke-linejoin="round"
                   stroke-width="2"
-                  d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.542-7a9.97 9.97 0 012.042-3.368M6.223 6.223A9.969 9.969 0 0112 5c4.478 0 8.268 2.943 9.542 7a9.978 9.978 0 01-4.043 5.132M15 12a3 3 0 00-4.243-2.829M9.88 9.88A3 3 0 0012 15c.379 0 .736-.07 1.066-.197M3 3l18 18"
+                  d="M3 3l18 18"
                 />
               </svg>
             </button>
           </div>
         </div>
 
-        <!-- Button -->
         <button
           type="submit"
           class="w-full h-12 rounded-xl bg-indigo-600 text-white font-semibold text-lg hover:bg-indigo-700 transition"
@@ -128,7 +123,6 @@
         </button>
       </form>
 
-      <!-- Footer -->
       <p class="text-center text-sm mt-6 text-[#3a3226]/80">
         Sudah punya akun?
         <a
@@ -140,7 +134,6 @@
       </p>
     </div>
 
-    <!-- Script lama (TIDAK DIUBAH) -->
     <script src="/js/popup.js"></script>
 
     <script>
@@ -148,42 +141,41 @@
         .getElementById("register-form")
         .addEventListener("submit", async (e) => {
           e.preventDefault();
-          const [name, email, password] = e.target.querySelectorAll("input");
+
+          const name = document.getElementById("name").value;
+          const email = document.getElementById("email").value;
+          const password = document.getElementById("password").value;
 
           const res = await fetch("/api/register", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              name: name.value,
-              email: email.value,
-              password: password.value,
-            }),
+            body: JSON.stringify({ name, email, password }),
           });
 
           const data = await res.json();
 
-          if (res.ok) {
-            alert("Register berhasil, silakan login");
-            window.location.href = "/login.html";
-          } else {
-            alert(data.message);
+          if (!res.ok) {
+            Swal.fire("Registrasi gagal", data.message || "Error", "error");
+            return;
           }
+
+          Swal.fire("Berhasil 🎉", "Silakan login", "success").then(() => {
+            window.location.href = "/login.html";
+          });
         });
     </script>
 
-    <!-- Script BARU khusus toggle password -->
     <script>
-      const passwordInput = document.getElementById("password-input");
+      const passwordInput = document.getElementById("password");
       const toggleBtn = document.getElementById("toggle-password");
       const eyeOpen = document.getElementById("eye-open");
       const eyeClosed = document.getElementById("eye-closed");
 
       toggleBtn.addEventListener("click", () => {
-        const isPassword = passwordInput.type === "password";
-
-        passwordInput.type = isPassword ? "text" : "password";
-        eyeOpen.classList.toggle("hidden", !isPassword);
-        eyeClosed.classList.toggle("hidden", isPassword);
+        const show = passwordInput.type === "password";
+        passwordInput.type = show ? "text" : "password";
+        eyeOpen.classList.toggle("hidden", !show);
+        eyeClosed.classList.toggle("hidden", show);
       });
     </script>
   </body>
